@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+/* Paleta corporativa construida sobre #BCDBC2 (brand-200) */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #f3f9f4;
+  --color-brand-100: #e3f1e6;
+  --color-brand-200: #bcdbc2;
+  --color-brand-300: #93c49d;
+  --color-brand-400: #67a675;
+  --color-brand-500: #4a8b59;
+  --color-brand-600: #3a7248;
+  --color-brand-700: #2f5b3b;
+  --color-brand-800: #284932;
+  --color-brand-900: #1c3324;
+
+  --color-ink: #1d2a22;
+  --color-muted: #64736a;
+  --color-surface: #f6f8f6;
+  --color-line: #e3e9e4;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  @apply bg-surface text-ink font-sans antialiased;
+}
+
+/* Componentes base reutilizables (Tailwind 4: @utility permite usarlas con variantes y @apply) */
+@utility card {
+  @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,40,24,0.04)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-ghost {
+  @apply btn text-ink hover:bg-brand-50;
+}
+@utility input {
+  @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none transition placeholder:text-muted/70 focus:border-brand-400 focus:ring-4 focus:ring-brand-100;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-ink;
+}
