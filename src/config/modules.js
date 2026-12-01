@@ -1,7 +1,7 @@
 import {
   Building2, ShoppingCart, MonitorCog, ShieldCheck, Wrench, BadgeCheck, Users, TrendingUp,
   LayoutDashboard, LifeBuoy, Code2, PackagePlus, Laptop, ClipboardList, AlertTriangle,
-  HardDrive, Boxes, CalendarClock, BarChart3, Timer, Archive,
+  Boxes, CalendarClock, BarChart3, Timer, Archive,
 } from 'lucide-react';
 
 /**
@@ -13,7 +13,7 @@ export const MODULES = [
   {
     key: 'sistemas',
     name: 'Sistemas',
-    description: 'Soportes, desarrollos, insumos e inventario de equipos',
+    description: 'Soportes, desarrollos, insumos e inventario de equipos y componentes',
     icon: MonitorCog,
     enabled: true,
     nav: [
@@ -42,7 +42,6 @@ export const MODULES = [
           { to: 'mantenimientos', label: 'Mantenimientos', icon: Wrench },
           { to: 'planificacion', label: 'Planificación', icon: CalendarClock },
           { to: 'incidencias', label: 'Incidencias', icon: AlertTriangle },
-          { to: 'cintas', label: 'Control de cintas backup', icon: HardDrive },
         ],
       },
       {

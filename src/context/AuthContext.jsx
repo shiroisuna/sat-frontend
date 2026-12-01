@@ -12,7 +12,10 @@ export function AuthProvider({ children }) {
     if (!tokenStore.get()) return setLoading(false);
     api
       .get('/auth/me')
-      .then(({ data }) => setUser(data.user))
+      .then(({ data }) => {
+        if (data.token) tokenStore.set(data.token); // permisos actualizados
+        setUser(data.user);
+      })
       .catch(() => tokenStore.clear())
       .finally(() => setLoading(false));
   }, []);

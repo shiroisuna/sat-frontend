@@ -30,6 +30,12 @@ export default function Home() {
         <h1 className="text-3xl font-bold tracking-tight">{user?.nombre}</h1>
         <p className="mt-2 text-muted">Selecciona el módulo con el que vas a trabajar.</p>
 
+        {user?.rol !== 'admin' && !user?.modulos?.length && (
+          <div className="card mt-6 border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            Todavía no tienes módulos asignados en el SAT. Pídele acceso al departamento de Sistemas.
+          </div>
+        )}
+
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {MODULES.map(({ key, name, description, icon: Icon, enabled }) => {
             const allowed = enabled && canAccess(key);

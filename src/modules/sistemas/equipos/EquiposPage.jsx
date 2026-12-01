@@ -7,11 +7,11 @@ import { BarraCarga, ListaCargando, ListaVacia, SearchInput, SortTh, TabsConteo 
 import { useUrlFilters } from '../../../lib/useUrlFilters';
 import { capitalizar } from '../../../lib/format';
 import { useEquipos, useEquiposFiltros } from './api';
-import { EstadoEquipo, IconoTipo, nombreEquipo } from './comunes';
+import { CATEGORIAS, EstadoEquipo, IconoTipo, nombreEquipo, serialVisible } from './comunes';
 import EquipoDrawer from './EquipoDrawer';
 import NuevoEquipoDrawer from './NuevoEquipoDrawer';
 
-const DEFAULTS = { grupo: '', departamento: '', tipo: '', q: '', page: '1', pageSize: '20', sort: 'departamento', dir: 'asc' };
+const DEFAULTS = { grupo: '', categoria: '', departamento: '', tipo: '', q: '', page: '1', pageSize: '20', sort: 'departamento', dir: 'asc' };
 const TABS = [
   { key: '', label: 'Todos', conteo: 'todos' },
   { key: 'activo', label: 'Activos', conteo: 'activo' },
@@ -34,7 +34,7 @@ export default function EquiposPage() {
   const abrir = useCallback((s) => update({ serial: s, nuevo: '' }, false), [update]);
   const cerrar = useCallback(() => update({ serial: '', nuevo: '' }, false), [update]);
 
-  const claves = ['departamento', 'tipo', 'q'];
+  const claves = ['categoria', 'departamento', 'tipo', 'q'];
   const hayFiltros = claves.some((k) => params.get(k));
   const agrupar = filtros.sort === 'departamento' ? 'departamento' : filtros.sort === 'usuario' ? 'usuario' : null;
   const etiquetaGrupo = (e) => (agrupar === 'departamento' ? capitalizar(e.departamento) || 'Sin departamento' : e.usuario || 'Sin usuario');
@@ -43,10 +43,10 @@ export default function EquiposPage() {
     <>
       <PageHeader
         title="Equipos"
-        subtitle="Inventario de equipos por departamento y usuario"
+        subtitle="Inventario de equipos, componentes y periféricos por departamento y usuario"
         actions={
           <button onClick={() => update({ nuevo: '1', serial: '' }, false)} className="btn-primary">
-            <Plus className="size-4" /> Nuevo equipo
+            <Plus className="size-4" /> Registrar equipo / componente
           </button>
         }
       />
@@ -55,6 +55,17 @@ export default function EquiposPage() {
         <TabsConteo tabs={TABS} activo={filtros.grupo} conteos={data?.conteos} onChange={(grupo) => update({ grupo })} alerta="reparacion" />
 
         <div className="grid grid-cols-1 gap-3 border-b border-line p-4 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="flex w-fit flex-wrap rounded-xl border border-line p-1 sm:col-span-2 lg:col-span-12" role="group" aria-label="Categoría">
+            {CATEGORIAS.map((c) => (
+              <button
+                key={c.key}
+                onClick={() => update({ categoria: c.key })}
+                className={clsx('rounded-lg px-3 py-1.5 text-xs font-semibold transition', filtros.categoria === c.key ? 'bg-brand-100 text-brand-800' : 'text-muted hover:text-ink')}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
           <SearchInput className="sm:col-span-2 lg:col-span-5" value={busqueda} onChange={setBusqueda} placeholder="Buscar por serial, marca, modelo, usuario, nombre de equipo o IP…" />
           <select className="input lg:col-span-3" value={filtros.departamento} onChange={(e) => update({ departamento: e.target.value })} aria-label="Departamento">
             <option value="">Todos los departamentos</option>
@@ -92,7 +103,7 @@ export default function EquiposPage() {
         {isLoading ? (
           <ListaCargando />
         ) : data?.items.length === 0 ? (
-          <ListaVacia titulo="No hay equipos" />
+          <ListaVacia titulo="No hay equipos ni componentes" />
         ) : (
           data && (
             <>
@@ -133,7 +144,9 @@ export default function EquiposPage() {
                                 </div>
                               </div>
                             </td>
-                            <td className="px-4 py-3 font-mono text-xs">{e.serial}</td>
+                            <td className="px-4 py-3 font-mono text-xs" title={e.sinSerial ? `Código interno ${e.serial}` : undefined}>
+                              {e.sinSerial ? <span className="font-sans text-muted">Sin serial</span> : e.serial}
+                            </td>
                             <td className="px-4 py-3">{capitalizar(e.departamento) || <span className="text-muted">—</span>}</td>
                             <td className="px-4 py-3">{e.usuario || <span className="text-muted">—</span>}</td>
                             <td className="px-4 py-3 font-mono text-xs">{e.ip || <span className="text-muted">—</span>}</td>
@@ -158,7 +171,7 @@ export default function EquiposPage() {
                           <EstadoEquipo estado={e.estado} />
                         </span>
                         <span className="block truncate text-xs text-muted">
-                          {[e.serial, capitalizar(e.departamento), e.usuario].filter(Boolean).join(' · ')}
+                          {[serialVisible(e), capitalizar(e.departamento), e.usuario].filter(Boolean).join(' · ')}
                         </span>
                       </span>
                     </button>

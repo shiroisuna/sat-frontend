@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Building2, Globe, Loader2, Pencil, Plus, User, Wrench, X } from 'lucide-react';
+import { Hash, Building2, Globe, Loader2, Pencil, Plus, User, Wrench, X } from 'lucide-react';
 import { toast } from 'sonner';
 import Drawer from '../../../components/ui/Drawer';
 import { Skeleton } from '../../../components/ui';
 import { useAuth } from '../../../context/AuthContext';
 import { capitalizar, fmtFecha } from '../../../lib/format';
 import { useActualizarEquipo, useAgregarBitacora, useEquipo, useEquiposFiltros } from './api';
-import { CARACTERISTICAS, Campo, ESTADOS, EstadoEquipo, IconoTipo, esIp, etiquetaEstado, hoyISO, nombreEquipo } from './comunes';
+import { CARACTERISTICAS, Campo, ESTADOS, EstadoEquipo, IconoTipo, esIp, etiquetaEstado, hoyISO, nombreEquipo, serialVisible } from './comunes';
 import EscaneoPanel from './EscaneoPanel';
 
 /**
@@ -28,11 +28,11 @@ export default function EquipoDrawer({ serial, onClose }) {
       open={!!serial}
       onClose={cerrar}
       width="max-w-2xl"
-      title={e ? nombreEquipo(e) || serial : serial || ''}
+      title={e ? nombreEquipo(e) || e.tipo || serial : serial || ''}
       subtitle={e && (
         <span className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5"><IconoTipo tipo={e.tipo} className="size-3.5" /> {e.tipo}</span>
-          <span className="font-mono text-xs">· {e.serial}</span>
+          <span className="font-mono text-xs">· {serialVisible(e)}</span>
           <EstadoEquipo estado={e.estado} />
         </span>
       )}
@@ -50,9 +50,14 @@ export default function EquipoDrawer({ serial, onClose }) {
         <div className="space-y-6">
           <div className="flex items-start justify-between gap-3">
             <dl className="grid flex-1 grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+              <Dato
+                icon={Hash}
+                label="Serial"
+                value={e.sinSerial ? <span>Sin serial <span className="font-mono text-xs text-muted">({e.serial})</span></span> : <span className="font-mono">{e.serial}</span>}
+              />
+              <Dato icon={User} label={e.esComponente ? 'Asignado a' : 'Usuario'} value={e.usuario || '—'} />
               <Dato icon={Building2} label="Departamento" value={capitalizar(e.departamento) || '—'} />
-              <Dato icon={User} label="Usuario" value={e.usuario || '—'} />
-              <Dato icon={Globe} label={esIp(e.ip) ? 'IP' : 'Nombre de equipo'} value={e.ip ? <span className="font-mono">{e.ip}</span> : '—'} />
+              {(e.llevaRed || e.ip) && <Dato icon={Globe} label={esIp(e.ip) ? 'IP' : 'Nombre de equipo'} value={e.ip ? <span className="font-mono">{e.ip}</span> : '—'} />}
               <Dato icon={Wrench} label="Último mantenimiento" value={fmtFecha(e.fechaUltimoMantenimiento)} />
             </dl>
             <button onClick={() => setEditando(true)} className="btn-ghost shrink-0 border border-line">
@@ -106,6 +111,7 @@ function FormEditar({ equipo, onListo }) {
     ev.preventDefault();
     const body = { ...f };
     if (!equipo.llevaCaracteristicas) delete body.caracteristicas;
+    if (!muestraRed) delete body.ip;
     actualizar.mutate(body, {
       onSuccess: () => {
         toast.success('Equipo actualizado');
@@ -116,6 +122,7 @@ function FormEditar({ equipo, onListo }) {
   };
 
   const tipos = [...new Set([...(opciones?.catalogoTipos || []), equipo.tipo].filter(Boolean))];
+  const muestraRed = equipo.llevaRed || !!equipo.ip;
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -130,7 +137,7 @@ function FormEditar({ equipo, onListo }) {
             {tipos.map((t) => <option key={t}>{t}</option>)}
           </select>
         </Campo>
-        <Campo label="Marca"><input className="input" value={f.marca} onChange={set('marca')} maxLength={60} required /></Campo>
+        <Campo label={equipo.llevaCaracteristicas ? 'Marca' : 'Marca (opcional)'}><input className="input" value={f.marca} onChange={set('marca')} maxLength={60} required={equipo.llevaCaracteristicas} /></Campo>
         <Campo label="Modelo"><input className="input" value={f.modelo} onChange={set('modelo')} maxLength={60} required /></Campo>
       </section>
 
@@ -143,8 +150,13 @@ function FormEditar({ equipo, onListo }) {
               {opciones?.departamentos.map((d) => <option key={d.nombre} value={d.nombre} />)}
             </datalist>
           </Campo>
-          <Campo label="Usuario"><input className="input" value={f.usuario} onChange={set('usuario')} maxLength={60} /></Campo>
-          <Campo label="Nombre de equipo o IP"><input className="input font-mono uppercase" value={f.ip} onChange={set('ip')} maxLength={15} placeholder="SIST-JMARIN" /></Campo>
+          <Campo label={equipo.esComponente ? 'Usuario al que se asigna' : 'Usuario'}>
+            <input className="input" list="usuarios-equipos" value={f.usuario} onChange={set('usuario')} maxLength={60} />
+            <datalist id="usuarios-equipos">{opciones?.usuarios?.map((u) => <option key={u} value={u} />)}</datalist>
+          </Campo>
+          {muestraRed && (
+            <Campo label="Nombre de equipo o IP"><input className="input font-mono uppercase" value={f.ip} onChange={set('ip')} maxLength={15} placeholder="SIST-JMARIN" /></Campo>
+          )}
         </div>
       </section>
 

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { BatteryCharging, Cpu, HardDrive, Laptop, Monitor, Network, Phone, Printer, Server } from 'lucide-react';
+import { Battery, BatteryCharging, Cpu, HardDrive, Keyboard, Laptop, Monitor, Mouse, Network, Phone, Printer, Server, Smartphone } from 'lucide-react';
 
 export const ESTADOS = ['ACTIVO', 'INACTIVO', 'REPARACION', 'AVERIADO', 'DONACION', 'DESINCORPORACION'];
 
@@ -25,9 +25,13 @@ export function IconoTipo({ tipo, className = 'size-4' }) {
     : t.includes('servid') ? Server
     : t.includes('monitor') ? Monitor
     : t.includes('impres') ? Printer
-    : t.includes('switch') || t.includes('router') || t.includes('red') ? Network
-    : t.includes('telef') || t.includes('teléf') ? Phone
+    : t.includes('mouse') || t.includes('ratón') || t.includes('raton') ? Mouse
+    : t.includes('teclado') ? Keyboard
+    : t.includes('bater') ? Battery
     : t.includes('ups') ? BatteryCharging
+    : t.includes('corporativ') || t.includes('celular') || t.includes('móvil') || t.includes('movil') ? Smartphone
+    : t.includes('telef') || t.includes('teléf') ? Phone
+    : t.includes('switch') || t.includes('router') || t.includes('red') ? Network
     : t.includes('cpu') || t.includes('pc') ? Cpu
     : HardDrive;
   return <Icon className={className} />;
@@ -49,6 +53,19 @@ export const esDestinoValido = (v) => {
 export const esIp = (v) => /^\d+\.\d+\.\d+\.\d+$/.test((v || '').trim());
 
 export const llevaCaracteristicas = (tipo) => ['CPU', 'LAPTOP', 'SERVIDORES'].includes((tipo || '').trim().toUpperCase());
+/** Lo que no lleva características de hardware es un componente / periférico (mouse, teclado, UPS, monitor...) */
+export const esComponente = (tipo) => !!(tipo || '').trim() && !llevaCaracteristicas(tipo);
+/** Tipos que pueden tener nombre de equipo / IP en la red */
+export const llevaRed = (tipo) => llevaCaracteristicas(tipo) || ['IMPRESORA', 'SWITCH'].includes((tipo || '').trim().toUpperCase());
+
+/** Un componente sin serial se guarda con un código interno (SSN-XXXXXXXX): en pantalla se muestra "Sin serial" */
+export const serialVisible = (e) => (e?.sinSerial ? 'Sin serial' : e?.serial || '');
+
+export const CATEGORIAS = [
+  { key: '', label: 'Todo' },
+  { key: 'equipos', label: 'Equipos de cómputo' },
+  { key: 'componentes', label: 'Componentes y periféricos' },
+];
 
 /** Campos de características (equipos_detalles) en el orden en que se muestran */
 export const CARACTERISTICAS = [
