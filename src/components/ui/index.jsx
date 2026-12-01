@@ -22,6 +22,7 @@ const STATUS = {
   por_iniciar: { label: 'Por iniciar', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
   en_curso: { label: 'En curso', cls: 'bg-sky-50 text-sky-700 ring-sky-200' },
   produccion: { label: 'En productivo', cls: 'bg-brand-50 text-brand-700 ring-brand-200' },
+  cerrado: { label: 'Cerrado', cls: 'bg-brand-50 text-brand-700 ring-brand-200' },
   rechazada: { label: 'Rechazada', cls: 'bg-red-50 text-red-700 ring-red-200' },
 };
 

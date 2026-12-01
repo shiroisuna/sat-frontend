@@ -10,6 +10,13 @@ const DesarrollosPage = lazy(() => import('./desarrollos/DesarrollosPage'));
 const SolicitudesInsumosPage = lazy(() => import('./insumos/SolicitudesInsumosPage'));
 const InventarioInsumosPage = lazy(() => import('./insumos/InventarioInsumosPage'));
 const EquiposPage = lazy(() => import('./equipos/EquiposPage'));
+const MantenimientosPage = lazy(() => import('./mantenimientos/MantenimientosPage'));
+const IncidenciasPage = lazy(() => import('./incidencias/IncidenciasPage'));
+const ReporteInventarioPage = lazy(() => import('./reportes/ReporteInventarioPage'));
+const UsuariosPage = lazy(() => import('./usuarios/UsuariosPage'));
+const ReporteIndicadoresPage = lazy(() => import('./reportes/ReporteIndicadoresPage'));
+const ReporteTiemposPage = lazy(() => import('./reportes/ReporteTiemposPage'));
+const ReportesGeneralesPage = lazy(() => import('./reportes/ReportesGeneralesPage'));
 
 /** Opciones ya migradas: path -> componente. El resto muestra <ComingSoon/>. */
 const MIGRADAS = {
@@ -18,6 +25,13 @@ const MIGRADAS = {
   'insumos/solicitudes': SolicitudesInsumosPage,
   insumos: InventarioInsumosPage,
   equipos: EquiposPage,
+  mantenimientos: MantenimientosPage,
+  incidencias: IncidenciasPage,
+  usuarios: UsuariosPage,
+  'reportes/indicadores': ReporteIndicadoresPage,
+  'reportes/inventario': ReporteInventarioPage,
+  'reportes/tiempos': ReporteTiemposPage,
+  'reportes/general': ReportesGeneralesPage,
 };
 
 const opciones = getModule('sistemas')

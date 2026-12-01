@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import clsx from 'clsx';
-import { AlertTriangle, Boxes, PackageX } from 'lucide-react';
+import { AlertTriangle, Boxes, PackagePlus, PackageX } from 'lucide-react';
 import { PageHeader, Skeleton } from '../../../components/ui';
 import { SearchInput } from '../../../components/ui/ListParts';
-import { useInventarioInsumos } from './api';
+import { fmtFecha, fmtFechaHora } from '../../../lib/format';
+import { useEntradasInsumos, useInventarioInsumos } from './api';
+import EntradaInsumosDrawer from './EntradaInsumosDrawer';
 
 /** Nivel de alerta según los días que alcanza el stock con el consumo de los últimos 90 días */
 function nivel(t) {
@@ -24,6 +26,8 @@ export default function InventarioInsumosPage() {
   const { data, isLoading, isError, error } = useInventarioInsumos();
   const [q, setQ] = useState('');
   const [tipo, setTipo] = useState('');
+  const [entrada, setEntrada] = useState(false);
+  const { data: historial } = useEntradasInsumos();
 
   const productos = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -36,7 +40,15 @@ export default function InventarioInsumosPage() {
 
   return (
     <>
-      <PageHeader title="Insumos / consumibles" subtitle="Stock disponible y cuánto alcanza según el consumo de los últimos 90 días" />
+      <PageHeader
+        title="Insumos / consumibles"
+        subtitle="Stock disponible y cuánto alcanza según el consumo de los últimos 90 días"
+        actions={
+          <button onClick={() => setEntrada(true)} className="btn-primary">
+            <PackagePlus className="size-4" /> Registrar entrada
+          </button>
+        }
+      />
 
       {isError && <div className="card mb-6 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error.message}</div>}
 
@@ -127,6 +139,28 @@ export default function InventarioInsumosPage() {
           </table>
         )}
       </section>
+
+      {historial?.length > 0 && (
+        <section className="card mt-6 overflow-hidden">
+          <h2 className="border-b border-line px-4 py-3 text-sm font-semibold">Últimas entradas</h2>
+          <ul className="divide-y divide-line">
+            {historial.slice(0, 10).map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium">{e.tipo} · {e.modelo}</span>
+                  {e.nuevo && <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">Nuevo</span>}
+                  <span className="block text-xs text-muted">
+                    {[fmtFechaHora(e.fecha), e.usuario, e.proveedor, e.pedido && `Pedido ${e.pedido}`, e.fechaFactura && `Factura ${fmtFecha(e.fechaFactura)}`].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <span className="font-semibold tabular-nums text-brand-800">+{e.cantidad}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <EntradaInsumosDrawer open={entrada} productos={data?.productos || []} onClose={() => setEntrada(false)} />
     </>
   );
 }

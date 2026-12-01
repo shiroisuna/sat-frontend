@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { capitalizar, fmtFecha } from '../../../lib/format';
 import { useActualizarEquipo, useAgregarBitacora, useEquipo, useEquiposFiltros } from './api';
 import { CARACTERISTICAS, Campo, ESTADOS, EstadoEquipo, IconoTipo, esIp, etiquetaEstado, hoyISO, nombreEquipo, serialVisible } from './comunes';
+import RegistrarMantenimientoDrawer from '../mantenimientos/RegistrarMantenimientoDrawer';
 import EscaneoPanel from './EscaneoPanel';
 
 /**
@@ -16,6 +17,7 @@ import EscaneoPanel from './EscaneoPanel';
 export default function EquipoDrawer({ serial, onClose }) {
   const { data, isLoading, isError, error } = useEquipo(serial);
   const [editando, setEditando] = useState(false);
+  const [registrando, setRegistrando] = useState(false); // formulario de mantenimiento sobre este equipo
   const e = data?.equipo;
 
   const cerrar = () => {
@@ -24,9 +26,10 @@ export default function EquipoDrawer({ serial, onClose }) {
   };
 
   return (
+    <>
     <Drawer
       open={!!serial}
-      onClose={cerrar}
+      onClose={registrando ? () => {} : cerrar}
       width="max-w-2xl"
       title={e ? nombreEquipo(e) || e.tipo || serial : serial || ''}
       subtitle={e && (
@@ -60,9 +63,14 @@ export default function EquipoDrawer({ serial, onClose }) {
               {(e.llevaRed || e.ip) && <Dato icon={Globe} label={esIp(e.ip) ? 'IP' : 'Nombre de equipo'} value={e.ip ? <span className="font-mono">{e.ip}</span> : '—'} />}
               <Dato icon={Wrench} label="Último mantenimiento" value={fmtFecha(e.fechaUltimoMantenimiento)} />
             </dl>
-            <button onClick={() => setEditando(true)} className="btn-ghost shrink-0 border border-line">
-              <Pencil className="size-4" /> Editar
-            </button>
+            <div className="flex shrink-0 flex-col gap-2">
+              <button onClick={() => setEditando(true)} className="btn-ghost border border-line">
+                <Pencil className="size-4" /> Editar
+              </button>
+              <button onClick={() => setRegistrando(true)} className="btn-ghost border border-line">
+                <Wrench className="size-4" /> Mantenimiento
+              </button>
+            </div>
           </div>
 
           {e.observacion && <p className="rounded-xl bg-surface p-3 text-sm">{e.observacion}</p>}
@@ -87,6 +95,8 @@ export default function EquipoDrawer({ serial, onClose }) {
         </div>
       )}
     </Drawer>
+    <RegistrarMantenimientoDrawer open={registrando} inicial={e ? [e] : []} onClose={() => setRegistrando(false)} />
+    </>
   );
 }
 

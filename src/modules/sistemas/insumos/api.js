@@ -69,3 +69,25 @@ export function useInventarioInsumos() {
     queryFn: async () => (await api.get('/sistemas/insumos/inventario')).data.data,
   });
 }
+
+/** Registra lo que llegó (suma al stock o crea el producto) y refresca inventario, filtros y dashboard */
+export function useRegistrarEntradaInsumos() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body) => (await api.post('/sistemas/insumos/inventario/entradas', body)).data.data,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['sistemas', 'insumos'] });
+      qc.invalidateQueries({ queryKey: ['sistemas', 'dashboard'] });
+    },
+  });
+}
+
+export function useEntradasInsumos() {
+  return useQuery({
+    queryKey: ['sistemas', 'insumos', 'entradas'],
+    queryFn: async () => (await api.get('/sistemas/insumos/inventario/entradas')).data.data.items,
+  });
+}
+
+/** Proveedor por RIF (tabla proveedores del SAT anterior). Lanza error si no existe. */
+export const buscarProveedor = async (rif) => (await api.get(`/sistemas/insumos/proveedores/${encodeURIComponent(rif.trim())}`)).data.data;

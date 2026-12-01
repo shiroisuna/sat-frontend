@@ -1,8 +1,11 @@
 import { NavLink, Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { X } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Sidebar({ mod, collapsed, mobileOpen, onCloseMobile }) {
+  const { user } = useAuth();
+  const grupos = mod.nav.filter((g) => !g.adminOnly || user?.rol === 'admin');
   return (
     <>
       {/* Fondo en móvil */}
@@ -42,7 +45,7 @@ export default function Sidebar({ mod, collapsed, mobileOpen, onCloseMobile }) {
 
         {/* Navegación */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {mod.nav.map((group) => (
+          {grupos.map((group) => (
             <div key={group.section} className="mb-5">
               {!collapsed && (
                 <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted/80">

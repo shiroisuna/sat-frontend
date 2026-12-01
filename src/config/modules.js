@@ -1,7 +1,8 @@
 import {
   Building2, ShoppingCart, MonitorCog, ShieldCheck, Wrench, BadgeCheck, Users, TrendingUp,
   LayoutDashboard, LifeBuoy, Code2, PackagePlus, Laptop, ClipboardList, AlertTriangle,
-  Boxes, CalendarClock, BarChart3, Timer, Archive,
+  Boxes, CalendarClock, BarChart3, Timer, Archive, UserCog,
+  Inbox, Wallet, Contact, UserCheck, CalendarCheck, Banknote, Clock, Receipt, GraduationCap, Sun, CalendarRange, CalendarDays,
 } from 'lucide-react';
 
 /**
@@ -53,6 +54,55 @@ export const MODULES = [
           { to: 'reportes/general', label: 'Reportes generales', icon: ClipboardList },
         ],
       },
+      {
+        section: 'Administración',
+        adminOnly: true, // el menú lo oculta a quien no sea administrador del SAT
+        items: [{ to: 'usuarios', label: 'Usuarios y accesos', icon: UserCog }],
+      },
+    ],
+  },
+  {
+    key: 'rrhh',
+    name: 'RRHH',
+    description: 'Solicitudes de trabajadores, variaciones de nómina, capacitaciones y vacaciones',
+    icon: Users,
+    enabled: true,
+    nav: [
+      {
+        section: 'Solicitudes',
+        items: [{ to: 'solicitudes', label: 'Solicitudes de trabajadores', icon: Inbox }],
+      },
+      {
+        section: 'Variaciones de nómina',
+        items: [
+          { to: 'variaciones/semanal', label: 'Variaciones semanal', icon: CalendarRange },
+          { to: 'variaciones/quincenal', label: 'Variaciones quincenal', icon: CalendarDays },
+        ],
+      },
+      {
+        section: 'Consultas',
+        items: [
+          { to: 'consultas/anticipos', label: 'Anticipo de prestaciones', icon: Wallet },
+          { to: 'consultas/ficha', label: 'Ficha de personal', icon: Contact },
+          { to: 'consultas/actualizacion', label: 'Actualización de empleados', icon: UserCheck },
+        ],
+      },
+      {
+        section: 'Reportes',
+        items: [
+          { to: 'reportes/asistencias', label: 'Asistencias por fechas', icon: CalendarCheck },
+          { to: 'reportes/costos', label: 'Costos de personal', icon: Banknote },
+          { to: 'reportes/horas-extras', label: 'Horas extras', icon: Clock },
+        ],
+      },
+      {
+        section: 'Gestión',
+        items: [
+          { to: 'nomina', label: 'Nómina', icon: Receipt },
+          { to: 'capacitaciones', label: 'Capacitaciones', icon: GraduationCap },
+          { to: 'vacaciones', label: 'Control de vacaciones', icon: Sun },
+        ],
+      },
     ],
   },
   { key: 'administracion', name: 'Administración', description: 'Gestión administrativa', icon: Building2, enabled: false },
@@ -60,7 +110,6 @@ export const MODULES = [
   { key: 'seguridad', name: 'Seguridad', description: 'Seguridad industrial y control de acceso', icon: ShieldCheck, enabled: false },
   { key: 'mantenimiento', name: 'Mantenimiento', description: 'Órdenes de trabajo de planta', icon: Wrench, enabled: false },
   { key: 'calidad', name: 'Calidad', description: 'Gestión de la calidad', icon: BadgeCheck, enabled: false },
-  { key: 'rrhh', name: 'RRHH', description: 'Talento humano', icon: Users, enabled: false },
   { key: 'variaciones', name: 'Variaciones', description: 'Variaciones de nómina', icon: TrendingUp, enabled: false },
 ];
 

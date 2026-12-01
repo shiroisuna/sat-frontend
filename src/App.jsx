@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import AppLayout from './components/layout/AppLayout';
 import { sistemasRoutes } from './modules/sistemas/routes';
+import { rrhhRoutes } from './modules/rrhh/routes';
 
 function Protected({ children, modulo }) {
   const { user, loading, canAccess } = useAuth();
@@ -35,6 +36,13 @@ export default function App() {
         element={<Protected modulo="sistemas"><AppLayout moduleKey="sistemas" /></Protected>}
       >
         {sistemasRoutes}
+      </Route>
+
+      <Route
+        path="/rrhh"
+        element={<Protected modulo="rrhh"><AppLayout moduleKey="rrhh" /></Protected>}
+      >
+        {rrhhRoutes}
       </Route>
 
       <Route path="*" element={<NotFound />} />
